@@ -7,9 +7,12 @@
 - 課綱對照與這次加了什麼：`docs/curriculum_map.md`
 - GitHub：https://github.com/EasonZhan5978/kids-hand-game （公開倉庫：2026-12-05 EasonZhan「放上github倉庫吧」先建私人，同日「可以公開，沒有關係」改公開）；每天 23:40 pc_jobs snapshot 自動存本機版本（只提交不推），推上 GitHub 要手動 `git push`
 
+授權：MIT（LICENSE，2026-12-05 EasonZhan「依您的建議」）。
+
 ## 預計目錄樹
 ```
 kids_hand_game/
+├── LICENSE                 MIT 授權
 ├── src/index.html          開發中的版本（單一檔案，含題庫、題型、關卡）
 ├── archive/                線上版留底（index_live_20261112.html＝12/05 改之前；index_live_<時間>.html＝每次發佈前自動留底）
 ├── deploy/                 發佈到 Cloudflare：worker.js（回網頁＋鏡頭權限標頭）、wrangler.toml、deploy.sh（index.html 是發佈時複製的）
