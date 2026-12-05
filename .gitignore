@@ -1,0 +1,17 @@
+# 產出與機密不進版控
+logs/
+state/
+output/
+data/*.parquet
+data/*_cache*.json
+.env
+.env.*
+*.pfx
+credentials/
+__pycache__/
+*.pyc
+# 2026-12-05 上 GitHub 時加：發佈時複製的網頁、wrangler 暫存、課綱原檔（PDF／ODT 太大，留抽出的 .txt 與出處網址在 docs/curriculum_map.md）
+deploy/index.html
+deploy/.wrangler/
+references/curriculum/*.pdf
+references/curriculum/*.odt

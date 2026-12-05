@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小手動動腦</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+:root {
+  --sky: #d9efff; --sky-deep: #b8def9; --ink: #1f3552; --ink-soft: #52698a;
+  --card: #ffffff; --slot: #f3f9ff; --slot-line: #7ea3cf;
+  --orange: #ff8a3d; --green: #2fae6b; --red: #e5484d; --yellow: #f5b800; --hand2: #7c5cff;
+  --size-card: clamp(96px, 19vmin, 180px);
+  font-family: 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', sans-serif, 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji';
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body { background: radial-gradient(circle at 50% 120%, var(--sky-deep), var(--sky) 60%); color: var(--ink); user-select: none; }
+button { font: inherit; cursor: pointer; }
+
+/* 上方列 */
+.bar { position: fixed; inset: 0 0 auto 0; display: flex; align-items: center; gap: 14px; padding: 10px 18px; z-index: 5; }
+.brand { font-weight: 900; font-size: 22px; letter-spacing: .04em; }
+.brand small { font-weight: 700; font-size: 14px; color: var(--ink-soft); margin-left: 8px; }
+.dots { display: flex; gap: 6px; margin-left: auto; }
+.dots i { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid var(--slot-line); }
+.dots i.on { background: var(--yellow); border-color: var(--yellow); }
+.pill { background: #fff; border: 0; border-radius: 999px; padding: 8px 14px; font-weight: 700; box-shadow: 0 2px 0 rgba(31,53,82,.12); }
+#stars { font-variant-numeric: tabular-nums; }
+#cam { color: var(--ink-soft); font-size: 14px; font-weight: 700; }
+/* 手機直放：上方列擠不下，收掉標題、按鈕縮小不折行 */
+@media (max-width: 600px) {
+  .brand { display: none; }
+  .bar { gap: 8px; padding: 10px 10px; }
+  .dots { margin-left: 0; gap: 4px; }
+  .dots i { width: 10px; height: 10px; }
+  .pill { padding: 6px 10px; font-size: 14px; white-space: nowrap; }
+  #again { margin-left: auto; }
+}
+
+/* 題目舞台 */
+#stage { position: absolute; inset: 64px 0 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.2vh; padding: 0 20px 12vh; }
+#prompt { margin: 0; font-size: clamp(22px, 4.2vmin, 40px); font-weight: 900; text-align: center; text-wrap: balance; }
+#code { margin-top: -2.4vh; font-size: 13px; font-weight: 700; color: var(--ink-soft); letter-spacing: .03em; }
+.card.hint { animation: hint 1s ease-in-out 2; }
+@keyframes hint { 30% { transform: translateY(-14px) rotate(-4deg); } 60% { transform: translateY(0) rotate(3deg); } }
+.card.glow { box-shadow: 0 0 0 6px var(--yellow), 0 10px 24px rgba(31,53,82,.10); }
+#hero { font-size: clamp(56px, 12vmin, 110px); line-height: 1; }
+#strip { display: flex; gap: 12px; align-items: center; }
+#strip span { font-size: calc(var(--size-card) * .55); }
+#slots, #cards { display: flex; gap: clamp(12px, 2.4vmin, 28px); justify-content: center; flex-wrap: wrap; }
+.slot { min-width: calc(var(--size-card) * 1.25); min-height: calc(var(--size-card) * 1.25); padding: 10px; border-radius: 26px; border: 4px dashed var(--slot-line); background: var(--slot);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; transition: transform .15s, border-color .15s, background .15s; }
+.slot .lab { font-weight: 900; font-size: clamp(16px, 2.6vmin, 24px); }
+.slot .sw { width: 40px; height: 16px; border-radius: 8px; }
+.slot .ghost { font-size: calc(var(--size-card) * .6); filter: brightness(0); opacity: .28; }
+.slot .inner { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: calc(var(--size-card) * 2.6); }
+.slot .count { font-weight: 900; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.slot.hot { border-color: var(--orange); background: #fff3e8; transform: scale(1.05); }
+.slot.full { border-style: solid; border-color: var(--green); background: #eafaf1; }
+.slot .arr { display: grid; gap: 5px; }
+.slot .arr i { width: calc(var(--size-card) * .1); height: calc(var(--size-card) * .1); border-radius: 50%; background: var(--orange); }
+.slot .dotsgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; font-size: calc(var(--size-card) * .26); }
+
+.card { width: var(--size-card); height: var(--size-card); border-radius: 24px; background: var(--card); box-shadow: 0 6px 0 rgba(31,53,82,.14), 0 10px 24px rgba(31,53,82,.10);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; touch-action: none; cursor: grab; transition: transform .25s, box-shadow .2s; }
+.card .big { font-size: calc(var(--size-card) * .52); line-height: 1.05; font-weight: 900; }
+.card .big.txt { font-size: calc(var(--size-card) * .42); white-space: nowrap; }
+.card.wide { width: auto; min-width: var(--size-card); padding: 0 calc(var(--size-card) * .14); }   /* 兩個字以上的詞卡依字數變寬 */
+.card .cap { font-size: clamp(12px, 1.9vmin, 17px); font-weight: 700; color: var(--ink-soft); margin-top: 2px; }
+.card.lift { position: fixed; z-index: 20; transform: scale(1.12) rotate(-3deg); box-shadow: 0 16px 30px rgba(31,53,82,.28); transition: none; pointer-events: none; }
+.card.placed.wide { width: auto; min-width: calc(var(--size-card) * .72); padding: 0 10px; }
+.card.placed { width: calc(var(--size-card) * .72); height: calc(var(--size-card) * .72); box-shadow: none; cursor: default; }
+.card.placed .big { font-size: calc(var(--size-card) * .38); }
+.card.placed .big.txt { font-size: calc(var(--size-card) * .3); }
+.card.placed .cap { display: none; }
+.card.nope { animation: nope .4s; }
+@keyframes nope { 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+.card.hover { transform: scale(1.08); }
+
+/* 寫寫看：描字板（座標 0–100） */
+#trace { width: min(58vh, 86vw); height: min(58vh, 86vw); background: #fff; border-radius: 28px; box-shadow: 0 6px 0 rgba(31,53,82,.14); touch-action: none; overflow: visible; }
+#trace[hidden] { display: none; }
+#trace .guide { stroke: #c9dcf0; stroke-width: .6; }
+#trace .guide.dash { stroke-dasharray: 2 2; }
+#trace .base { fill: none; stroke: #e4edf7; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+#trace .base.now { stroke: #ffe2cc; }
+#trace .ink { fill: none; stroke: var(--green); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+#trace .path { fill: none; stroke: var(--orange); stroke-width: 1.2; stroke-dasharray: 3 2.5; }
+#trace .trail { fill: none; stroke: var(--hand2); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
+#trace .start { fill: var(--green); }
+#trace .num { fill: #fff; font-size: 6px; font-weight: 900; text-anchor: middle; dominant-baseline: central; }
+.lvsep { grid-column: 1 / -1; font-weight: 900; font-size: 20px; margin-top: 8px; }
+
+/* 手的游標 */
+.ptr { position: fixed; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; border: 5px solid var(--orange); background: rgba(255,138,61,.15); z-index: 30; pointer-events: none; transition: width .1s, height .1s, margin .1s, background .1s; }
+.ptr.grip { width: 36px; height: 36px; margin: -18px 0 0 -18px; background: var(--orange); }
+.ptr[hidden] { display: none; }
+.ptr.carry { opacity: 0; }   /* 抓著卡片時卡片自己就是游標，別蓋住卡片上的字 */
+#preview { position: fixed; right: 14px; bottom: 14px; width: clamp(96px, 24vmin, 200px); border-radius: 16px; border: 4px solid #fff; box-shadow: 0 6px 18px rgba(31,53,82,.25); z-index: 6; background: #000; }
+
+/* 覆蓋層 */
+.ov { position: fixed; inset: 0; background: rgba(217,239,255,.96); z-index: 40; display: flex; align-items: center; justify-content: center; padding: 24px; overflow: auto; }
+.ov[hidden] { display: none; }
+.panel { max-width: 980px; width: 100%; text-align: center; margin: auto; } /* margin:auto＝放得下就置中、放不下從頂端排；只靠 align-items:center 會把超出的上半截推到螢幕外捲不回來（10/15 手機選單看不到標題與小班中班） */
+.panel h1 { font-size: clamp(30px, 6vmin, 54px); margin: 0 0 6px; font-weight: 900; }
+.panel p { margin: 6px 0; color: var(--ink-soft); font-weight: 700; }
+.levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin: 22px 0; }
+.lv { background: #fff; border: 4px solid transparent; border-radius: 22px; padding: 16px 12px; text-align: center; box-shadow: 0 5px 0 rgba(31,53,82,.12); }
+.lv .e { font-size: 44px; }
+.lv b { display: block; font-size: 20px; margin-top: 4px; }
+.lv span { display: block; font-size: 13px; color: var(--ink-soft); margin-top: 4px; line-height: 1.45; }
+.lv.sel { border-color: var(--orange); }
+.modes { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
+.modes .pill.sel { background: var(--ink); color: #fff; }
+.go { background: var(--orange); color: #fff; border: 0; border-radius: 999px; padding: 16px 48px; font-size: 26px; font-weight: 900; box-shadow: 0 6px 0 #c9621f; }
+.note { font-size: 14px; }
+.bigstar { font-size: 90px; }
+#restClock { font-size: 64px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.hold { margin-top: 18px; background: #fff; border: 0; border-radius: 999px; padding: 10px 18px; font-weight: 700; color: var(--ink-soft); }
+.burst { position: fixed; font-size: 64px; z-index: 35; pointer-events: none; animation: burst .9s ease-out forwards; }
+@keyframes burst { from { transform: translate(-50%,-50%) scale(.4); opacity: 1; } to { transform: translate(-50%,-160%) scale(1.3); opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="brand">小手動動腦<small id="lvName"></small></div>
+  <div class="dots" id="dots"></div>
+  <button class="pill" id="again" title="再聽一次">🔊 再聽一次</button>
+  <span class="pill" id="stars">⭐ 0</span>
+  <button class="pill" id="menuBtn">換關卡</button>
+  <span id="cam"></span>
+</div>
+
+<main id="stage">
+  <p id="prompt"></p>
+  <div id="code"></div>
+  <div id="hero"></div>
+  <div id="strip"></div>
+  <div id="slots"></div>
+  <div id="cards"></div>
+  <svg id="trace" viewBox="0 0 100 100" hidden></svg>
+</main>
+
+<div id="pointer" class="ptr" hidden></div>
+<canvas id="preview" width="320" height="240" hidden></canvas>
+<video id="video" playsinline muted hidden></video>
+
+<div class="ov" id="menu">
+  <div class="panel">
+    <h1>小手動動腦</h1>
+    <p>選一個關卡。題目會唸出來，把卡片捏起來放到對的地方！</p>
+    <div class="levels" id="levelList"></div>
+    <div class="modes">
+      <button class="pill sel" data-mode="camera">✋ 鏡頭：隔空捏卡片</button>
+      <button class="pill" data-mode="mouse">🖱️ 滑鼠／觸控</button>
+    </div>
+    <button class="go" id="goBtn">開始</button>
+    <p class="note">⚠️ 注意使用時間、避免沉迷。學齡前每玩 15 分鐘、國小每玩 30 分鐘會自動休息 10 分鐘。<span id="todayNote"></span></p>
+    <p class="note">鏡頭玩法：站在螢幕前約 1 公尺，手舉到胸前。「捏」（大拇指碰食指）或「握拳」就能抓起卡片，張開手放下。</p>
+  </div>
+</div>
+
+<div class="ov" id="rest" hidden>
+  <div class="panel">
+    <div class="bigstar">👀</div>
+    <h1>眼睛休息時間</h1>
+    <p>看看窗外遠遠的地方，動一動身體。</p>
+    <div id="restClock">10:00</div>
+    <p id="restToday" class="note"></p>
+    <button class="hold" id="holdBtn">家長：按住 3 秒跳過</button>
+  </div>
+</div>
+
+<div class="ov" id="done" hidden>
+  <div class="panel">
+    <div class="bigstar">🌟</div>
+    <h1 id="doneTitle">全部完成！</h1>
+    <p id="doneSub"></p>
+    <div class="modes" style="margin-top:20px">
+      <button class="go" id="replayBtn">再玩一次</button>
+      <button class="pill" id="backBtn" style="font-size:20px;padding:14px 26px">換關卡</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+// ───────── 設定 ─────────
+const TEST = !!window.__HG_TEST;
+const MP_VER = '1.0.1';
+const MP_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}`;
+const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+// 鏡頭畫面中間這塊對應到整個螢幕（小孩手伸不到畫面邊緣）
+const ZONE = { x0: 0.15, w: 0.7, y0: 0.1, h: 0.7 };
+// 握住／放開的門檻（有落差＝防抖：握住要夠緊、放開要夠開，中間維持原狀）
+const GRIP = { pinchOn: 0.45, pinchOff: 0.65, fistOn: 1.15, fistOff: 1.4 };   // 捏合 0.45／0.65 取自開源 fingertune（研究檔 5.4）
+const SMOOTH = 0.5;         // 游標平滑：新位置佔的比例
+const LOST_MS = 500;        // 手不見超過這麼久＝放手，卡片回原位（研究檔 5.3）
+const IDLE_MS = 10000;      // 這麼久沒動作＝再唸一次題目、答案卡晃一下（Sesame：閒置 6–8 秒給提示）
+const NEXT_MS = 1200;       // 答完一題到下一題
+const PALM = [0, 5, 9, 13, 17], TIPS = [8, 12, 16, 20];
+
+// ───────── 題庫 ─────────
+const RED = [['🍎', '蘋果'], ['🍓', '草莓'], ['🍒', '櫻桃'], ['🍅', '番茄'], ['🚒', '消防車'], ['🌹', '玫瑰花']];
+const YEL = [['🍌', '香蕉'], ['🌽', '玉米'], ['🐥', '小雞'], ['🍋', '檸檬'], ['🌻', '向日葵'], ['⭐', '星星']];
+const ANIMALS = [['🐶', '小狗'], ['🐱', '小貓'], ['🐰', '兔子'], ['🐻', '熊'], ['🐼', '貓熊'], ['🐸', '青蛙'], ['🐷', '小豬'], ['🐮', '乳牛'], ['🐘', '大象'], ['🐔', '雞'],
+  ['🐯', '老虎'], ['🦁', '獅子'], ['🐒', '猴子'], ['🦒', '長頸鹿'], ['🐧', '企鵝'], ['🐢', '烏龜'], ['🦆', '鴨子'], ['🐴', '馬']];   // 12/05 加後 8 種
+const FRUITS = [['🍎', '蘋果'], ['🍌', '香蕉'], ['🍇', '葡萄'], ['🍉', '西瓜'], ['🍓', '草莓'], ['🍊', '橘子'], ['🍐', '梨子'], ['🍑', '桃子'],
+  ['🍍', '鳳梨'], ['🥝', '奇異果'], ['🍒', '櫻桃'], ['🥭', '芒果'], ['🍋', '檸檬']];   // 12/05 加後 5 種
+const CATS = {
+  '動物': ANIMALS, '水果': FRUITS,
+  '交通工具': [['🚗', '汽車'], ['🚌', '公車'], ['🚲', '腳踏車'], ['✈️', '飛機'], ['🚂', '火車'], ['🚢', '船']],
+  '衣服': [['👕', '上衣'], ['👖', '褲子'], ['🧦', '襪子'], ['👗', '裙子'], ['🧢', '帽子'], ['👟', '鞋子']],
+  // 12/05 加：蔬菜、文具（幼兒園課綱認知領域「分類」用生活物品）
+  '蔬菜': [['🥕', '紅蘿蔔'], ['🥦', '花椰菜'], ['🌽', '玉米'], ['🍆', '茄子'], ['🥬', '青菜'], ['🧅', '洋蔥']],
+  '文具': [['✏️', '鉛筆'], ['🖍️', '蠟筆'], ['📏', '尺'], ['✂️', '剪刀'], ['📒', '筆記本'], ['🖊️', '原子筆']],
+};
+const SHAPES = { circle: '圓形', triangle: '三角形', square: '正方形', rect: '長方形' };
+const COLORS = ['#e5484d', '#2f80ed', '#2fae6b', '#f5b800', '#9b51e0', '#ff8a3d'];
+// 一年級首冊常見一聲字（注音拆成符號，依序）
+const ZHUYIN = [['媽', 'ㄇㄚ', '👩'], ['八', 'ㄅㄚ', '8️⃣'], ['花', 'ㄏㄨㄚ', '🌸'], ['書', 'ㄕㄨ', '📖'], ['貓', 'ㄇㄠ', '🐱'], ['飛', 'ㄈㄟ', '🕊️'],
+  ['天', 'ㄊㄧㄢ', '☁️'], ['山', 'ㄕㄢ', '⛰️'], ['刀', 'ㄉㄠ', '🔪'], ['雞', 'ㄐㄧ', '🐔'], ['杯', 'ㄅㄟ', '🥤'], ['風', 'ㄈㄥ', '🌬️'], ['車', 'ㄔㄜ', '🚗'], ['星', 'ㄒㄧㄥ', '⭐'],
+  // 12/05 加：課綱 Aa-Ⅰ-3 二拼／三拼、Aa-Ⅰ-4 結合韻；注音照天海輸入法字典（smart_zhuyin_ime/output/rime/zhuyin_dict.tsv）最常見讀音核過，全是一聲
+  ['豬', 'ㄓㄨ', '🐷'], ['蛙', 'ㄨㄚ', '🐸'], ['鴨', 'ㄧㄚ', '🦆'], ['瓜', 'ㄍㄨㄚ', '🍈'], ['歌', 'ㄍㄜ', '🎵'], ['冰', 'ㄅㄧㄥ', '🧊'], ['窗', 'ㄔㄨㄤ', '🪟'],
+  ['燈', 'ㄉㄥ', '💡'], ['鐘', 'ㄓㄨㄥ', '⏰'], ['春', 'ㄔㄨㄣ', '🌱'], ['包', 'ㄅㄠ', '🎒'], ['蝦', 'ㄒㄧㄚ', '🦐'], ['龜', 'ㄍㄨㄟ', '🐢'], ['糕', 'ㄍㄠ', '🍰'],
+  ['心', 'ㄒㄧㄣ', '❤️'], ['冬', 'ㄉㄨㄥ', '⛄'], ['秋', 'ㄑㄧㄡ', '🍂'], ['箱', 'ㄒㄧㄤ', '📦'], ['光', 'ㄍㄨㄤ', '🔦'], ['鍋', 'ㄍㄨㄛ', '🍲'], ['沙', 'ㄕㄚ', '🏖️']];
+const ZY_POOL = [...'ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ'];
+const SENTENCES = [['小狗', '在', '公園', '跑步'], ['我', '喜歡', '吃', '蘋果'], ['媽媽', '在', '廚房', '煮飯'], ['弟弟', '用', '蠟筆', '畫畫'],
+  ['天空', '有', '白白的', '雲'], ['我們', '一起', '去', '上學'], ['小鳥', '在', '樹上', '唱歌'], ['爸爸', '開車', '送我', '上學'],
+  // 12/05 加（課綱 Ac-Ⅰ-2 簡單的基本句型）
+  ['妹妹', '在', '房間', '看書'], ['我', '每天', '都會', '刷牙'], ['小貓', '躺在', '沙發上', '睡覺'], ['老師', '在', '教室', '上課'],
+  ['哥哥', '把', '球', '踢進去'], ['我們', '在', '海邊', '玩沙'], ['奶奶', '給我', '一顆', '蘋果'], ['下雨了', '我', '撐', '雨傘'],
+  ['小朋友', '排隊', '去', '溜滑梯'], ['春天', '的', '花', '開了'], ['我', '幫', '媽媽', '洗碗'], ['月亮', '掛在', '天上', '亮亮的']];
+const MEASURE = { '隻': [['🐶', '狗'], ['🐱', '貓'], ['🐦', '鳥'], ['🐟', '魚']], '本': [['📕', '書'], ['📓', '筆記本'], ['📒', '簿子']],
+  '輛': [['🚗', '汽車'], ['🚌', '公車'], ['🚲', '腳踏車']], '件': [['👕', '衣服'], ['🧥', '外套'], ['👗', '洋裝']],
+  // 12/05 加（課綱 Ab-Ⅰ-6 常用語詞的使用）：同一樣東西只放在一個量詞裡，免得兩個都算對
+  '顆': [['⚽', '球'], ['🍬', '糖果'], ['🥚', '蛋']], '朵': [['🌸', '花'], ['☁️', '雲'], ['🌻', '向日葵']],
+  '支': [['✏️', '鉛筆'], ['🪥', '牙刷'], ['🥄', '湯匙']], '張': [['📄', '紙'], ['🛏️', '床'], ['🪑', '椅子']],
+  '杯': [['🥛', '牛奶'], ['🧃', '果汁'], ['🍵', '茶']] };
+// 12/05 加：部首分類（課綱 Ab-Ⅰ-4 常用字部首的表義（分類）功能）；字都是一、二年級常見字
+const RADICALS = { '木': ['林', '樹', '桌', '椅', '校', '森'], '水（氵）': ['河', '海', '湖', '洗', '汁', '游'], '口': ['吃', '叫', '唱', '喝', '吹', '嘴'],
+  '手（扌）': ['打', '拍', '拿', '找', '推', '拉'], '日': ['明', '早', '晚', '星', '春', '晴'] };
+// 12/05 加：九九乘法順序與口訣提示（依策略由易到難；乘法交換律讓 64 題只剩 36 題要記）
+const TIMES_FAMILIES = [
+  [2, '乘以二，就是一樣的再加一次'], [5, '乘以五，像時鐘一樣五、十、十五數過去'], [9, '乘以九，答案的兩個數字加起來是九'],
+  [3, '乘以三，三個三個數'], [4, '乘以四，先乘以二，再變兩倍'], [6, '乘以六，先算乘以五，再多加一組'],
+  [7, '乘以七，先算乘以五，再多加兩組'], [8, '乘以八，先乘以四，再變兩倍']];
+const NUM_ZH = ['零', '一', '兩', '三', '四', '五', '六', '七', '八', '九', '十'];
+const DIG_ZH = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+
+function rngOf(seed) {  // mulberry32：固定 seed 出同一組題目
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const shuffle = (r, a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = (r, a, n) => shuffle(r, a).slice(0, n);
+const int = (r, lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
+// 選項：正確答案＋不重複的干擾項
+function options(r, ans, lo, hi, n = 3) {
+  const s = new Set([ans]);
+  for (let d = 1; s.size < n && d <= hi - lo; d++) for (const v of shuffle(r, [ans - d, ans + d])) if (v >= lo && v <= hi && s.size < n) s.add(v);
+  return shuffle(r, [...s]);
+}
+
+// 每題：prompt（字）、say（唸）、slots[{label, cap, accepts:[卡片 id]}]、cards[{id, big, cap, kind}]
+function q(prompt, say, slots, cards, extra = {}) { return { prompt, say, slots, cards, ...extra }; }
+const card = (id, big, cap = '', kind = 'emoji') => ({ id, big, cap, kind });
+
+const GEN = {
+  colorBins(r) {  // 依顏色分類
+    const red = pick(r, RED, 2), yel = pick(r, YEL, 2);
+    const cards = shuffle(r, [...red.map((c, i) => card('r' + i, c[0], c[1])), ...yel.map((c, i) => card('y' + i, c[0], c[1]))]);
+    return q('紅色的放紅籃子，黃色的放黃籃子', '紅色的東西放進紅色籃子，黃色的東西放進黃色籃子',
+      [{ id: 'red', label: '紅色籃子', color: 'var(--red)', cap: 2, accepts: ['r0', 'r1'] }, { id: 'yel', label: '黃色籃子', color: 'var(--yellow)', cap: 2, accepts: ['y0', 'y1'] }], cards);
+  },
+  shadow(r) {  // 找一樣的影子（形狀知覺）
+    const [t, ...o] = pick(r, ANIMALS, 3);
+    return q('這是誰的影子？', `這是誰的影子？把${t[1]}放進去`,
+      [{ id: 's', label: '', ghost: t[0], cap: 1, accepts: ['t'] }], shuffle(r, [card('t', t[0], t[1]), ...o.map((c, i) => card('o' + i, c[0], c[1]))]));
+  },
+  count(r, max) {  // 數量：放 n 個
+    const [it] = pick(r, FRUITS, 1), n = int(r, 1, max), total = Math.min(max + 1, 6);
+    const cards = Array.from({ length: total }, (_, i) => card('c' + i, it[0], it[1]));
+    return q(`放 ${n} 個${it[1]}到盤子裡`, `放${NUM_ZH[n]}個${it[1]}到盤子裡`,
+      [{ id: 'plate', label: '🍽️ 盤子', cap: n, accepts: cards.map(c => c.id), counter: true }], cards);
+  },
+  catBins(r) {  // 依類別分類
+    const [a, b] = pick(r, Object.keys(CATS), 2);
+    const ca = pick(r, CATS[a], 3), cb = pick(r, CATS[b], 3);
+    const cards = shuffle(r, [...ca.map((c, i) => card('a' + i, c[0], c[1])), ...cb.map((c, i) => card('b' + i, c[0], c[1]))]);
+    return q(`${a}放左邊，${b}放右邊`, `把${a}和${b}分開放`,
+      [{ id: 'A', label: a, cap: 3, accepts: ['a0', 'a1', 'a2'] }, { id: 'B', label: b, cap: 3, accepts: ['b0', 'b1', 'b2'] }], cards);
+  },
+  shapeBins(r) {  // 形狀分類：顏色、大小、方向都不同，只看形狀
+    const keys = pick(r, Object.keys(SHAPES), 3), cards = [];
+    keys.forEach(k => { for (let i = 0; i < 2; i++) cards.push(card(k + i, shapeSvg(k, COLORS[int(r, 0, 5)], 0.6 + r() * 0.4, int(r, -30, 30)), '', 'svg')); });
+    return q('把形狀送回一樣形狀的家', '把每個形狀，放到一樣形狀的家',
+      keys.map(k => ({ id: k, label: SHAPES[k], ghostSvg: shapeSvg(k, '#7ea3cf', 1, 0), cap: 2, accepts: [k + '0', k + '1'] })), shuffle(r, cards));
+  },
+  sizeOrder(r) {  // 由小到大排序
+    const [it] = pick(r, ANIMALS, 1), sizes = [0.5, 0.75, 1.05];
+    const cards = sizes.map((s, i) => card('z' + i, it[0], '', 'emoji')).map((c, i) => ({ ...c, scale: sizes[i] }));
+    return q(`${it[1]}從小排到大`, `把${it[1]}從小排到大`,
+      ['小', '中', '大'].map((l, i) => ({ id: 'p' + i, label: l, cap: 1, accepts: ['z' + i] })), shuffle(r, cards));
+  },
+  numMatch(r) {  // 數量對數字
+    const [it] = pick(r, FRUITS, 1), n = int(r, 1, 10);
+    return q('有幾個？', `數數看，有幾個${it[1]}？`,
+      [{ id: 'n', label: '', dots: Array(n).fill(it[0]), cap: 1, accepts: ['d' + n] }], options(r, n, 1, 10).map(v => card('d' + v, String(v), '', 'txt')));
+  },
+  pattern(r) {  // 型式規律：接下來是哪一個
+    const kinds = ['AB', 'AAB', 'ABB', 'ABC'], k = kinds[int(r, 0, 3)];
+    const pal = pick(r, [...FRUITS, ...ANIMALS], 3), unit = [...k].map(ch => pal['ABC'.indexOf(ch)]);
+    const seq = Array.from({ length: unit.length * 2 + 1 }, (_, i) => unit[i % unit.length]);
+    const ans = seq.pop(), others = pal.filter(p => p !== ans);
+    const cards = shuffle(r, [card('ans', ans[0], ans[1]), ...others.map((c, i) => card('x' + i, c[0], c[1]))]);
+    return q('接下來是哪一個？', '看看規律，接下來是哪一個？', [{ id: 'next', label: '？', cap: 1, accepts: ['ans'] }], cards, { strip: seq.map(s => s[0]) });
+  },
+  numOrder(r) {  // 數字由小到大
+    const nums = pick(r, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 4).sort((a, b) => a - b);
+    return q('數字從小排到大', '把數字從小排到大', nums.map((v, i) => ({ id: 'p' + i, label: '', cap: 1, accepts: ['n' + v] })), shuffle(r, nums.map(v => card('n' + v, String(v), '', 'txt'))));
+  },
+  zhuyin(r) {  // 注音拼讀：依序放符號
+    const [w, zy, pic] = ZHUYIN[int(r, 0, ZHUYIN.length - 1)], syms = [...zy];
+    const extra = pick(r, ZY_POOL.filter(s => !syms.includes(s)), 2);
+    const cards = shuffle(r, [...syms.map((s, i) => card('s' + i, s, '', 'txt')), ...extra.map((s, i) => card('x' + i, s, '', 'txt'))]);
+    return q(`拼出「${w}」`, `請拼出，${w}`, syms.map((s, i) => ({ id: 'p' + i, label: '', cap: 1, accepts: cards.filter(c => c.big === s && c.id[0] === 's').map(c => c.id) })), cards, { hero: pic });
+  },
+  addSub(r) {  // 10 以內加減
+    const plus = r() < 0.6; let a, b, ans;
+    if (plus) { a = int(r, 0, 9); b = int(r, 1, 10 - a); ans = a + b; } else { a = int(r, 2, 10); b = int(r, 1, a); ans = a - b; }
+    return q(`${a} ${plus ? '+' : '−'} ${b} = ？`, `${DIG_ZH[a]}${plus ? '加' : '減'}${DIG_ZH[b]}，等於多少？`,
+      [{ id: 'eq', label: `${a} ${plus ? '+' : '−'} ${b} =`, cap: 1, accepts: ['d' + ans] }], options(r, ans, 0, 10).map(v => card('d' + v, String(v), '', 'txt')));
+  },
+  sentence(r) {  // 句子重組
+    const s = SENTENCES[int(r, 0, SENTENCES.length - 1)], cards = s.map((w, i) => card('w' + i, w, '', 'txt'));
+    return q('排出一句通順的話', '把詞語排成一句通順的話', s.map((w, i) => ({ id: 'p' + i, label: '', cap: 1, accepts: cards.filter(c => c.big === w).map(c => c.id) })), shuffle(r, cards));
+  },
+  times(r) {  // 九九乘法
+    const a = int(r, 2, 9), b = int(r, 2, 9), ans = a * b;
+    const opts = shuffle(r, [...new Set([ans, a * (b + 1), a * (b - 1), (a + 1) * b])].filter(v => v > 0).slice(0, 3));
+    return q(`${a} × ${b} = ？`, `${DIG_ZH[a]}排，每排${DIG_ZH[b]}個，一共幾個？`, [{ id: 'eq', label: `${a} × ${b} =`, grid: [a, b], cap: 1, accepts: ['d' + ans] }], opts.map(v => card('d' + v, String(v), '', 'txt')));
+  },
+  measure(r) {  // 量詞分類
+    const ks = pick(r, Object.keys(MEASURE), 3), cards = [], slots = [];
+    ks.forEach((k, j) => { const it = pick(r, MEASURE[k], 2); it.forEach((c, i) => cards.push(card(`m${j}${i}`, c[0], c[1]))); slots.push({ id: 'k' + j, label: '一' + k, cap: 2, accepts: [`m${j}0`, `m${j}1`] }); });
+    return q('用對的量詞：一隻？一本？', '把東西放到對的量詞', slots, shuffle(r, cards));
+  },
+  clock(r) {  // 12/05 加：看時鐘報整點、半點（課綱 N-1-6 日常時間用語：簡單時刻報讀「整點」與「半點」）
+    const h = int(r, 1, 12), half = r() < 0.5;
+    const face = String.fromCodePoint((half ? 0x1F55C : 0x1F550) + h - 1);   // 🕐～🕛 整點、🕜～🕧 半點
+    const lab = (hh, hf) => `${hh} 點${hf ? '半' : ''}`;
+    const other = (h % 12) + 1, opts = shuffle(r, [[h, half], [h, !half], [other, half]]);
+    const cards = opts.map(([hh, hf], i) => card('t' + i, lab(hh, hf), '', 'txt'));
+    const ok = cards[opts.findIndex(([hh, hf]) => hh === h && hf === half)].id;
+    return q('時鐘上是幾點？', '看看時鐘，現在是幾點？', [{ id: 'eq', label: '現在是', cap: 1, accepts: [ok] }], cards, { hero: face });
+  },
+  radical(r) {  // 12/05 加：部首分類（課綱 Ab-Ⅰ-4）
+    const [a, b] = pick(r, Object.keys(RADICALS), 2), ca = pick(r, RADICALS[a], 3), cb = pick(r, RADICALS[b], 3);
+    const cards = shuffle(r, [...ca.map((c, i) => card('a' + i, c, '', 'txt')), ...cb.map((c, i) => card('b' + i, c, '', 'txt'))]);
+    return q(`「${a[0]}」部和「${b[0]}」部分開放`, `看看字的哪一邊，把${a[0]}部和${b[0]}部的字分開放`,
+      [{ id: 'A', label: a + ' 部', cap: 3, accepts: ['a0', 'a1', 'a2'] }, { id: 'B', label: b + ' 部', cap: 3, accepts: ['b0', 'b1', 'b2'] }], cards);
+  },
+  timesFact(r) {  // 12/05 加：九九乘法一次只練一個數、三個算式（研究：一次練 2～4 個算式、隔幾天再練，比一次背整張表有效）
+    const f = TIMES_FAMILIES[S.timesFam || 0], a = f[0];
+    S.timesSet = S.timesSet && S.timesSet.fam === a ? S.timesSet : { fam: a, bs: pick(r, [2, 3, 4, 5, 6, 7, 8, 9], 3) };
+    const b = S.timesSet.bs[int(r, 0, 2)], swap = r() < 0.4, x = swap ? b : a, y = swap ? a : b, ans = a * b;   // 交換律：五乘三＝三乘五
+    const opts = shuffle(r, [...new Set([ans, a * (b + 1), a * (b - 1), ans + 1])].filter(v => v > 0).slice(0, 3));
+    return q(`${x} × ${y} = ？`, `${f[1]}。${DIG_ZH[x]}乘以${DIG_ZH[y]}，等於多少？`, [{ id: 'eq', label: `${x} × ${y} =`, grid: [x, y], cap: 1, accepts: ['d' + ans] }], opts.map(v => card('d' + v, String(v), '', 'txt')));
+  },
+  write(r, set) {  // 寫寫看：照筆順描一個字（沒有卡片和格子，描完就完成）
+    const pool = Object.keys(WRITE_SETS[set].glyphs), ch = pool[int(r, 0, pool.length - 1)], w = WRITE_SETS[set].say;
+    return q(`寫寫看：${ch}`, `寫寫看，${w}${ch}。從綠色的點開始寫`, [], [], { trace: mkTrace(ch, set) });
+  },
+};
+
+function shapeSvg(k, color, s, rot) {
+  const p = { circle: '<circle cx="50" cy="50" r="42"/>', triangle: '<polygon points="50,8 92,86 8,86"/>', square: '<rect x="12" y="12" width="76" height="76" rx="4"/>', rect: '<rect x="4" y="26" width="92" height="48" rx="4"/>' }[k];
+  const px = Math.round(100 * s);
+  return `<svg viewBox="0 0 100 100" width="${px}%" height="${px}%" style="transform:rotate(${rot}deg)" fill="${color}">${p}</svg>`;
+}
+
+// ───────── 寫寫看：描字的字形（座標 0–100，每筆＝起點→轉折→終點的 x,y 串） ─────────
+// 注音：教育部《國字標準字體筆順學習網》注音筆順，每筆的筆順與方向照官方，轉折點四捨五入到 100 格（研究檔 knowledge/research/手勢描字_注音英文筆順_20261014.md）
+const ZY_STROKES={'ㄅ':[[37,9,12,35,21,42,81,30,90,41,74,73,53,96,37,82]], 'ㄆ':[[42,10,22,32,30,37,77,25,83,34,56,66,14,93],[28,52,56,68,89,90]], 'ㄇ':[[13,20,14,53,17,86],[18,26,53,19,82,15,90,24,85,88]], 'ㄈ':[[10,22,49,20,88,16],[16,28,16,54,17,80,28,88,94,86]], 'ㄉ':[[32,9,12,34,21,40,82,28,90,38,78,65,60,94,44,83],[48,38,34,66,13,88]], 'ㄊ':[[10,46,38,44,66,42,94,40],[56,13,46,35,34,60,21,83,32,89,75,78],[70,66,86,90]], 'ㄋ':[[18,18,63,6,70,14,43,42,53,44,79,37,84,46,70,70,49,94,32,84]], 'ㄌ':[[28,10,12,34,22,39,82,26,90,34,82,67,60,96,46,86],[60,6,50,37,38,64,12,91]], 'ㄍ':[[41,8,26,32,11,54,28,75,43,97],[86,9,73,30,56,53,73,75,89,96]], 'ㄎ':[[12,17,36,14,64,13,94,12],[43,20,26,42,35,47,68,39,78,46,68,73,54,93,41,84]], 'ㄏ':[[26,21,48,19,72,18,93,17],[30,24,29,46,25,69,10,88]], 'ㄐ':[[28,10,25,34,23,64,36,71,73,54],[76,5,76,35,75,65,76,98]], 'ㄑ':[[72,8,49,30,23,53,52,72,78,95]], 'ㄒ':[[8,15,38,14,64,13,94,13],[52,17,52,50,52,92]], 'ㄓ':[[20,20,16,43,14,60,24,65,54,58,81,57],[82,20,79,41,77,59],[49,7,49,33,48,57,48,88],[8,91,37,89,63,88,94,87]], 'ㄔ':[[68,6,51,25,29,41],[76,30,56,50,24,70],[59,52,60,98]], 'ㄕ':[[29,16,58,11,84,6,90,14,78,40],[34,46,84,41],[34,41,30,70,12,96]], 'ㄖ':[[18,10,18,48,20,96],[18,15,49,10,80,6,86,15,86,46,85,93,72,90],[37,36,60,62],[18,92,50,91,82,90]], 'ㄗ':[[11,14,44,11,80,6,91,15,80,41,67,64,53,52],[40,15,40,40,40,67,40,96]], 'ㄘ':[[8,36,36,33,63,31,94,28],[48,4,40,35,33,59,43,62,72,53,82,61,68,82,48,100]], 'ㄙ':[[56,8,37,45,6,90,22,90,85,79],[79,60,96,93]], 'ㄧ':[[5,53,50,50,100,49]], 'ㄨ':[[84,8,65,45,36,76,6,93],[16,21,48,44,72,66,97,93]], 'ㄩ':[[15,18,12,54,8,85,24,88,86,78],[87,10,90,47,93,88,80,79]], 'ㄚ':[[16,9,34,29,52,50],[86,7,69,28,52,50],[53,44,53,71,54,98]], 'ㄛ':[[7,17,52,14,95,11],[56,16,59,46,33,44,19,67,35,88,67,91,91,74]], 'ㄜ':[[8,33,37,30,68,28,94,26],[54,5,56,54,28,56,21,77,39,93,65,93,88,80]], 'ㄝ':[[4,49,36,46,66,44,99,42],[70,7,70,39,67,75],[26,12,29,51,30,87,47,94,88,90]], 'ㄞ':[[8,12,52,10,94,8],[19,26,10,48,22,52,80,38,89,46,82,71,62,98],[52,13,48,45,36,72,12,96]], 'ㄟ':[[6,18,35,9,42,38,58,66,87,91]], 'ㄠ':[[54,6,34,26,14,44,46,60],[80,27,50,56,13,86,26,95,80,82],[72,67,87,96]], 'ㄡ':[[14,14,47,10,79,5,82,16,67,38,40,70,3,93],[20,32,43,49,71,70,98,96]], 'ㄢ':[[13,14,68,4,82,11,60,35],[30,21,14,51,26,54,79,41,89,52,52,99]], 'ㄣ':[[16,6,8,44,22,51,85,36,92,45,50,98]], 'ㄤ':[[14,44,53,40,90,37],[53,5,50,31,42,59,26,83,6,97],[58,43,56,70,56,95,96,92]], 'ㄥ':[[53,11,29,49,6,85,21,91,96,84]], 'ㄦ':[[33,10,30,62,6,96],[62,8,61,50,59,90,96,87]]};
+// 英文：Zaner-Bloser 寫法（美國小學最常見）；原本要回筆重描的字母拆成分開的筆。格線：上 10、中 45、基線 80、下 100
+const L = (...p) => p;
+// 弧線：角度 0＝右、90＝下（螢幕座標）；a1 < a0＝逆時針（往回繞），a1 > a0＝順時針（往前繞）
+function arc(cx, cy, rx, ry, a0, a1) {
+  const n = Math.max(4, Math.ceil(Math.abs(a1 - a0) / 10)), out = [];
+  for (let i = 0; i <= n; i++) { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; out.push(Math.round(cx + rx * Math.cos(a)), Math.round(cy + ry * Math.sin(a))); }
+  return out;
+}
+const cat = (...segs) => segs.flat();
+const bump = (x, y0, y1, w) => { const r = (y1 - y0) / 2; return cat(L(x, y0, x + w, y0), arc(x + w, y0 + r, r, r, -90, 90), L(x + w, y1, x, y1)); };
+const ring = (cx, a0, a1) => arc(cx, 62.5, 17, 17.5, a0, a1);
+const EN_UP = {
+  A: [L(50, 10, 22, 80), L(50, 10, 78, 80), L(33, 55, 67, 55)], B: [L(25, 10, 25, 80), bump(25, 10, 45, 22), bump(25, 45, 80, 27)],
+  C: [arc(52, 45, 30, 35, -40, -320)], D: [L(25, 10, 25, 80), cat(L(25, 10, 40, 10), arc(40, 45, 35, 35, -90, 90), L(40, 80, 25, 80))],
+  E: [L(28, 10, 28, 80), L(28, 10, 72, 10), L(28, 45, 64, 45), L(28, 80, 72, 80)], F: [L(28, 10, 28, 80), L(28, 10, 72, 10), L(28, 45, 64, 45)],
+  G: [arc(52, 45, 30, 35, -40, -360), L(60, 45, 82, 45)], H: [L(25, 10, 25, 80), L(75, 10, 75, 80), L(25, 45, 75, 45)],
+  I: [L(50, 10, 50, 80), L(30, 10, 70, 10), L(30, 80, 70, 80)], J: [cat(L(62, 10, 62, 62), arc(46, 62, 16, 18, 0, 165))],
+  K: [L(28, 10, 28, 80), L(72, 10, 28, 52), L(44, 40, 74, 80)], L: [L(30, 10, 30, 80), L(30, 80, 72, 80)],
+  M: [L(20, 10, 20, 80), L(20, 10, 50, 62, 80, 10), L(80, 10, 80, 80)], N: [L(25, 10, 25, 80), L(25, 10, 75, 80, 75, 10)],
+  O: [arc(50, 45, 30, 35, -90, -450)], P: [L(25, 10, 25, 80), bump(25, 10, 47, 25)],
+  Q: [arc(50, 45, 30, 35, -90, -450), L(58, 60, 80, 84)], R: [L(25, 10, 25, 80), bump(25, 10, 47, 25), L(45, 47, 75, 80)],
+  S: [cat(arc(50, 27.5, 22, 17.5, -20, -270), arc(50, 62.5, 24, 17.5, -90, 160))], T: [L(50, 10, 50, 80), L(24, 10, 76, 10)],
+  U: [cat(L(25, 10, 25, 55), arc(50, 55, 25, 25, 180, 0), L(75, 55, 75, 10))], V: [L(22, 10, 50, 80, 78, 10)],
+  W: [L(14, 10, 32, 80, 50, 28, 68, 80, 86, 10)], X: [L(25, 10, 75, 80), L(75, 10, 25, 80)],
+  Y: [L(25, 10, 50, 45), L(75, 10, 50, 45), L(50, 45, 50, 80)], Z: [L(25, 10, 75, 10, 25, 80, 75, 80)],
+};
+const EN_LO = {
+  a: [ring(46, -30, -390), L(63, 45, 63, 80)], b: [L(28, 10, 28, 80), ring(45, 180, 540)], c: [ring(52, -40, -320)],
+  d: [ring(46, -30, -390), L(63, 10, 63, 80)], e: [cat(L(34, 62, 69, 62), ring(52, 0, -320))],
+  f: [cat(arc(54, 22, 10, 10, -30, -180), L(44, 22, 44, 80)), L(32, 45, 60, 45)],
+  g: [ring(46, -30, -390), cat(L(63, 45, 63, 88), arc(50, 88, 13, 10, 0, 160))], h: [L(28, 10, 28, 80), cat(arc(45, 60, 17, 15, 180, 360), L(62, 60, 62, 80))],
+  i: [L(50, 45, 50, 80), L(50, 27, 50, 31)], j: [cat(L(56, 45, 56, 88), arc(43, 88, 13, 10, 0, 160)), L(56, 27, 56, 31)],
+  k: [L(30, 10, 30, 80), L(66, 45, 30, 66), L(42, 59, 68, 80)], l: [L(50, 10, 50, 80)],
+  m: [L(20, 45, 20, 80), cat(arc(32, 58, 12, 13, 180, 360), L(44, 58, 44, 80)), cat(arc(56, 58, 12, 13, 180, 360), L(68, 58, 68, 80))],
+  n: [L(28, 45, 28, 80), cat(arc(45, 60, 17, 15, 180, 360), L(62, 60, 62, 80))], o: [ring(50, -90, -450)],
+  p: [L(30, 45, 30, 100), ring(47, 180, 540)], q: [ring(46, -30, -390), L(63, 45, 63, 100)], r: [L(35, 45, 35, 80), arc(50, 60, 15, 14, 180, 320)],
+  s: [cat(arc(50, 53.75, 15, 8.75, -20, -270), arc(50, 71.25, 16, 8.75, -90, 160))], t: [L(48, 18, 48, 80), L(34, 45, 62, 45)],
+  u: [cat(L(30, 45, 30, 64), arc(46, 64, 16, 16, 180, 0), L(62, 64, 62, 45)), L(62, 45, 62, 80)], v: [L(30, 45, 50, 80, 70, 45)],
+  w: [L(18, 45, 34, 80, 50, 52, 66, 80, 82, 45)], x: [L(30, 45, 70, 80), L(70, 45, 30, 80)], y: [L(30, 45, 50, 80), L(70, 45, 38, 100)],
+  z: [L(30, 45, 70, 45, 30, 80, 70, 80)],
+};
+const WRITE_SETS = { zy: { glyphs: ZY_STROKES, say: '', lines: 'grid' }, up: { glyphs: EN_UP, say: '大寫', lines: 'en' }, lo: { glyphs: EN_LO, say: '小寫', lines: 'en' } };
+// 描字判定：沿著這一筆的骨架每 STEP 格取一點，筆（捏住或按住）靠近「下一段」的點（R 格內、往前最多看 LOOK 點）進度才往前，
+// 所以要從起點、照方向寫；走完 DONE 比例算寫完這一筆。提筆不清進度（空中捏合偶爾會閃斷）
+const TR = { R: 12, STEP: 2.5, LOOK: 6, DONE: 0.94, TRAIL: 600 };
+// 寫寫看的手（10/14 實測：用手掌中心＋捏合當筆，捏的時候拇指把食指拉走、筆跟著飄，字板又只佔螢幕兩成，一抖就飛出板外）
+// 改成：筆尖＝食指指尖（關鍵點 8），伸出食指（其他三指彎起）＝下筆、張開手或握拳＝提筆；
+// 鏡頭取中間一塊正方形 ZH（畫面高的比例）對到描字板外加 PAD 一圈；指尖過 One Euro 濾波（Casiez 2012）：慢＝壓抖、快＝跟手
+const TRH = { PAD: 0.12, ZH: 0.6, CY: 0.4, MIN: 1.0, BETA: 10, DC: 1.0, EXT: 1.2, EXT_OFF: 1.1, FOLD: 1.05 };
+function resample(flat) {
+  const p = []; for (let i = 0; i < flat.length; i += 2) p.push([flat[i], flat[i + 1]]);
+  const out = [p[0]];
+  for (let i = 1; i < p.length; i++) {
+    const [ax, ay] = p[i - 1], [bx, by] = p[i], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / TR.STEP));
+    for (let j = 1; j <= n; j++) out.push([ax + (bx - ax) * j / n, ay + (by - ay) * j / n]);
+  }
+  return out;
+}
+const mkTrace = (ch, set) => ({ ch, set, lines: WRITE_SETS[set].lines, pts: WRITE_SETS[set].glyphs[ch].map(resample), si: 0, k: 0, lastN: 0, done: false, trail: [], pens: {}, warnAt: -1e9 });
+
+// 關卡：課綱代碼見 knowledge/research/手勢互動教育遊戲_台灣課綱_20260926.md
+const LEVELS = [
+  { id: 'k3', name: '小班', age: '3–4 歲', emoji: '🐣', round_len: 4, rest_min: 15, rest_sec: 600, blurb: '顏色分類、找影子、數到 3',
+    gens: [['colorBins', '認-小-2-3-1'], ['shadow', '認-小-2-3-2'], ['count', '認-小-1-1-3', 3]] },
+  { id: 'k4', name: '中班', age: '4–5 歲', emoji: '🐥', round_len: 5, rest_min: 15, rest_sec: 600, blurb: '分類、形狀、點數到 5、比大小',
+    gens: [['catBins', '認-中-2-3-1'], ['shapeBins', '認-中-1-1-1'], ['count', '認-中-1-1-4', 5], ['sizeOrder', '認-中-2-1-1']] },
+  { id: 'k5', name: '大班', age: '5–6 歲', emoji: '🐤', round_len: 5, rest_min: 15, rest_sec: 600, blurb: '數量配數字、找規律、排數字',
+    gens: [['numMatch', '認-大-1-1-3'], ['pattern', '認-大-2-1-2'], ['numOrder', '認-大-2-1-1']] },
+  { id: 'g1', name: '一年級', age: '國小', emoji: '🎒', round_len: 6, rest_min: 30, rest_sec: 600, blurb: '注音拼讀、10 以內加減、看時鐘',
+    gens: [['zhuyin', '國語 Aa-Ⅰ-3／Aa-Ⅰ-4'], ['addSub', '數學 N-1-3／R-1-1'], ['clock', '數學 N-1-6']] },
+  { id: 'g2', name: '二年級', age: '國小', emoji: '📚', round_len: 6, rest_min: 30, rest_sec: 600, blurb: '句子重組、看點陣學乘法、量詞、部首',
+    gens: [['sentence', '國語 Ac-Ⅰ-2'], ['times', '數學 N-2-6／N-2-7'], ['measure', '國語 Ab-Ⅰ-6'], ['radical', '國語 Ab-Ⅰ-4']] },
+  // 12/05 加：九九乘法專練。每玩一次換下一個數（2→5→9→3→4→6→7→8），一回合只練那個數的三個算式
+  { id: 'g2m', name: '九九乘法', age: '國小', emoji: '✖️', round_len: 6, rest_min: 30, rest_sec: 600, blurb: '一次練一個數、三個算式，附口訣提示',
+    gens: [['timesFact', '數學 N-2-7（不死背，配合乘法概念）／R-2-3 乘法交換律']] },
+];
+LEVELS.forEach(l => l.curriculum = [...new Set(l.gens.map(g => g[1]))]);
+// 寫寫看：不分年齡的描字練習（EasonZhan 10/14：幼稚園已在教寫注音與字母），不算進上面五個依課綱分的關卡
+const WRITE_LEVELS = [
+  { id: 'wzy', name: '寫注音', age: '描字', emoji: '✏️', round_len: 5, rest_min: 15, rest_sec: 600, blurb: 'ㄅㄆㄇㄈ 照筆順描寫', gens: [['write', '筆順：教育部《國字標準字體筆順學習網》', 'zy']] },
+  { id: 'wup', name: '寫大寫', age: '描字', emoji: '🔠', round_len: 5, rest_min: 15, rest_sec: 600, blurb: 'ABC 照筆順描寫', gens: [['write', '筆順：Zaner-Bloser 寫法', 'up']] },
+  { id: 'wlo', name: '寫小寫', age: '描字', emoji: '🔡', round_len: 5, rest_min: 15, rest_sec: 600, blurb: 'abc 照筆順描寫', gens: [['write', '筆順：Zaner-Bloser 寫法', 'lo']] },
+];
+
+// ───────── 狀態 ─────────
+const HG = window.__HG = { ready: false, spoken: [] };
+// 會抓卡片的「手」：鏡頭只認一隻手（2026-10-28 EasonZhan「改成只讀一隻手」）＋滑鼠／觸控；各抓一張
+const mkHand = i => ({ i, ptr: { x: 0.5, y: 0.5 }, grip: false, pen: false, fx: {}, fy: {}, seen: false, lastSeen: -1e9, grabbed: null, px: 0, py: 0 });
+const S = { phase: 'menu', level: null, rng: null, qs: [], qi: 0, q: null, stars: 0, hands: [mkHand(0)], mouse: { grabbed: null, px: 0, py: 0 },
+  handMode: TEST, playMs: 0, restLeft: 0, mode: 'camera', aspect: 4 / 3 };
+const holders = () => [...S.hands, S.mouse];
+const anyHeld = () => holders().some(h => h.grabbed);
+const $ = id => document.getElementById(id);
+const now = () => performance.now();
+
+// ───────── 語音與音效 ─────────
+let voice = null;
+function pickVoice() {
+  const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  voice = vs.find(v => /zh[-_]TW/i.test(v.lang)) || vs.find(v => /zh[-_](Hant|HK)/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null;
+}
+if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function say(text) {
+  HG.spoken.push(text);
+  if (TEST || !window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-TW'; if (voice) u.voice = voice; u.rate = 0.9; u.pitch = 1.1;
+  speechSynthesis.speak(u);
+}
+let actx = null;
+function chime(notes) {
+  if (TEST) return;
+  try { actx = actx || new AudioContext(); } catch { return; }
+  notes.forEach((f, i) => { const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * 0.12;
+    o.frequency.value = f; o.type = 'triangle'; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 0.4); });
+}
+const PRAISE = ['好棒！', '答對了！', '很厲害！', '對了！'];
+
+// ───────── 出題與畫面 ─────────
+function start(levelId, seed = Date.now() % 100000) {
+  const lv = [...LEVELS, ...WRITE_LEVELS].find(l => l.id === levelId); if (!lv) throw new Error('沒有這個關卡：' + levelId);
+  if (lv.id === 'g2m') {   // 12/05：九九乘法每玩一次換下一個數，記在這台瀏覽器（拿不到就從 2 開始）
+    let n = 0; try { n = +localStorage.getItem('hg_times_next') || 0; localStorage.setItem('hg_times_next', String((n + 1) % TIMES_FAMILIES.length)); } catch {}
+    S.timesFam = n % TIMES_FAMILIES.length; S.timesSet = null;
+  }
+  S.level = lv; S.rng = rngOf(seed); S.stars = 0; S.qi = 0; S.playMs = 0; S.asked = new Set(); S.afterRest = null; S.round = (S.round || 0) + 1;
+  // 題型輪流出，避免同一型連續
+  const order = shuffle(S.rng, lv.gens);
+  S.qs = Array.from({ length: lv.round_len }, (_, i) => order[i % order.length]);
+  ['menu', 'done', 'rest'].forEach(id => $(id).hidden = true);
+  $('lvName').textContent = `${lv.emoji} ${lv.name}`;
+  S.phase = 'play';
+  showQuestion();
+}
+
+const cardLabel = c => c.kind === 'svg' ? c.id.replace(/\d+$/, '') : c.big;
+function showQuestion() {
+  const [g, code, ...args] = S.qs[S.qi];
+  // 同一輪不出重複的題目（重抽最多 8 次）
+  const key = t => t.prompt + '|' + (t.hero || '') + '|' + (t.strip || []).join('') + '|' + t.cards.map(cardLabel).sort().join(',');
+  let qq = GEN[g](S.rng, ...args);
+  for (let k = 0; k < 8 && S.asked.has(key(qq)); k++) qq = GEN[g](S.rng, ...args);
+  S.asked.add(key(qq));
+  qq.slots.forEach(s => s.filled = []);
+  qq.cards.forEach(c => { c.slot = null; });
+  S.q = qq; holders().forEach(h => h.grabbed = null); S.wrong = 0; S.lastAct = now(); qq.code = code;
+  $('code').textContent = qq.trace ? code : '課綱 ' + code;
+  $('trace').toggleAttribute('hidden', !qq.trace); if (qq.trace) drawTrace(true);   // svg 沒有 .hidden 屬性，要動 attribute
+  $('prompt').textContent = qq.prompt;
+  $('hero').textContent = qq.hero || '';
+  $('strip').innerHTML = (qq.strip || []).map(e => `<span>${e}</span>`).join('') + (qq.strip ? '<span>…</span>' : '');
+  $('slots').innerHTML = ''; $('cards').innerHTML = '';
+  for (const s of qq.slots) {
+    const el = document.createElement('div'); el.className = 'slot'; el.dataset.id = s.id;
+    if (s.color) el.innerHTML += `<div class="sw" style="background:${s.color}"></div>`;
+    if (s.ghost) el.innerHTML += `<div class="ghost">${s.ghost}</div>`;
+    if (s.ghostSvg) el.innerHTML += `<div style="width:calc(var(--size-card) * .6);height:calc(var(--size-card) * .6);display:flex;align-items:center;justify-content:center;opacity:.45">${s.ghostSvg}</div>`;
+    if (s.dots) el.innerHTML += `<div class="dotsgrid">${s.dots.map(d => `<span>${d}</span>`).join('')}</div>`;
+    if (s.grid) el.innerHTML += `<div class="arr" style="grid-template-columns:repeat(${s.grid[1]},1fr)">${'<i></i>'.repeat(s.grid[0] * s.grid[1])}</div>`;
+    if (s.label) el.innerHTML += `<div class="lab">${s.label}</div>`;
+    el.innerHTML += `<div class="inner"></div>` + (s.counter ? `<div class="count">0 / ${s.cap}</div>` : '');
+    s.el = el; $('slots').appendChild(el);
+  }
+  for (const c of qq.cards) {
+    const el = document.createElement('div'); el.className = 'card' + (c.kind === 'txt' && [...c.big].length > 2 ? ' wide' : ''); el.dataset.id = c.id;
+    const big = c.kind === 'svg' ? `<div class="big" style="width:80%;height:80%;display:flex;align-items:center;justify-content:center">${c.big}</div>`
+      : `<div class="big ${c.kind === 'txt' ? 'txt' : ''}" ${c.scale ? `style="font-size:calc(var(--size-card) * ${0.62 * c.scale})"` : ''}>${c.big}</div>`;
+    el.innerHTML = big + (c.cap ? `<div class="cap">${c.cap}</div>` : '');
+    el.addEventListener('pointerdown', e => mouseGrab(e, c));
+    c.el = el; $('cards').appendChild(el);
+  }
+  $('dots').innerHTML = S.qs.map((_, i) => `<i class="${i < S.qi ? 'on' : ''}"></i>`).join('');
+  $('stars').textContent = `⭐ ${S.stars}`;
+  say(qq.say);
+}
+
+// ───────── 抓、搬、放（手與滑鼠共用） ─────────
+const rectOf = el => el.getBoundingClientRect();
+function inside(el, px, py, pad = 0.15) {
+  const r = rectOf(el), dx = r.width * pad, dy = r.height * pad;
+  return px >= r.left - dx && px <= r.right + dx && py >= r.top - dy && py <= r.bottom + dy;
+}
+const vw = () => innerWidth, vh = () => innerHeight;
+function cardAt(px, py) { return S.q.cards.find(c => !c.slot && !c.by && inside(c.el, px, py)) || null; }   // 別隻手抓著的不算
+function slotAt(px, py) { return S.q.slots.find(s => inside(s.el, px, py, 0.2)) || null; }
+const solved = () => S.q.trace ? S.q.trace.done : S.q.slots.every(t => t.filled.length >= t.cap);   // 這題答完了（等換題中）
+// 格子發亮：每隻正抓著卡片的手底下那一格
+function refreshHot() {
+  const hot = new Set(holders().filter(h => h.grabbed).map(h => slotAt(h.px, h.py)));
+  S.q.slots.forEach(s => s.el.classList.toggle('hot', hot.has(s)));
+}
+
+// h＝哪隻手（S.hands[i] 或 S.mouse）
+function lift(h, c, px, py) {
+  if (S.phase !== 'play' || c.slot || c.by || solved()) return false;
+  const r = rectOf(c.el);
+  c.home = { w: r.width, h: r.height };
+  // 原位留空位：不然其他卡片會往前遞補，滑到另一隻手底下
+  c.ph = document.createElement('div'); c.ph.style.cssText = `width:${r.width}px;height:${r.height}px;flex:none;visibility:hidden`; c.el.before(c.ph);
+  c.el.classList.add('lift'); c.el.style.width = r.width + 'px'; c.el.style.height = r.height + 'px';
+  c.by = h; h.grabbed = c; S.lastAct = now(); follow(h, px, py); return true;
+}
+function follow(h, px, py) {
+  const c = h.grabbed; if (!c) return;
+  h.px = px; h.py = py;
+  c.el.style.left = (px - c.home.w / 2) + 'px'; c.el.style.top = (py - c.home.h / 2) + 'px';
+  refreshHot();
+}
+function unlift(c) { c.by = null; if (c.ph) { c.ph.remove(); c.ph = null; } c.el.classList.remove('lift'); c.el.style.left = c.el.style.top = c.el.style.width = c.el.style.height = ''; refreshHot(); }
+function release(h) { const c = h.grabbed; if (c) { h.grabbed = null; unlift(c); } }   // 放手，卡片回原位
+
+function drop(h, px, py) {
+  const c = h.grabbed; if (!c) return;
+  h.grabbed = null; unlift(c);
+  if (solved()) return;   // 別隻手先把題目答完了：手上這張安靜放回，不唸「再試試看」
+  const s = S.phase === 'play' ? slotAt(px, py) : null;
+  if (s && s.accepts.includes(c.id) && s.filled.length < s.cap) {
+    c.slot = s.id; s.filled.push(c.id);
+    c.el.classList.add('placed'); s.el.querySelector('.inner').appendChild(c.el);
+    const cnt = s.el.querySelector('.count'); if (cnt) cnt.textContent = `${s.filled.length} / ${s.cap}`;
+    if (s.filled.length >= s.cap) s.el.classList.add('full');
+    chime([660, 880]); burst('✨', px, py);
+    if (solved()) complete(); else say(PRAISE[S.stars % PRAISE.length]);
+  } else if (s) {
+    c.el.classList.remove('nope'); void c.el.offsetWidth; c.el.classList.add('nope');
+    S.wrong += 1;
+    if (S.wrong >= 3) { hintCards('glow'); say('再試試看，看看發亮的卡片'); } else say('再試試看');
+  }
+  S.lastAct = now();
+}
+
+// 還沒放好的正確卡片：晃一下（hint）或發亮（glow）
+function hintCards(cls) {
+  const need = S.q.slots.filter(t => t.filled.length < t.cap).flatMap(t => t.accepts.filter(id => !S.q.cards.find(c => c.id === id).slot).slice(0, t.cap - t.filled.length));
+  S.q.cards.filter(c => need.includes(c.id)).forEach(c => { c.el.classList.remove(cls); void c.el.offsetWidth; c.el.classList.add(cls); });
+}
+function complete() {
+  S.stars += 1; $('stars').textContent = `⭐ ${S.stars}`;
+  chime([523, 659, 784, 1047]); burst('⭐', vw() / 2, vh() / 2);
+  say(S.qi + 1 >= S.qs.length ? '全部完成，你好棒！' : '好棒，完成了！');
+  const qi = S.qi, round = S.round;   // 換關卡或重玩後，舊的倒數不能動到新的一輪
+  setTimeout(() => goNext(qi, round), NEXT_MS);
+}
+function goNext(qi, round) {
+  if (S.qi !== qi || S.round !== round) return;
+  if (S.phase === 'rest') { S.afterRest = () => goNext(qi, round); return; }   // 休息剛好撞上換題：休息完再換，不然會卡在答完的題目
+  if (S.phase !== 'play') return;
+  S.qi += 1;
+  if (S.qi >= S.qs.length) finish(); else showQuestion();
+}
+function finish() {
+  holders().forEach(release);
+  S.phase = 'done'; S.q = { cards: [], slots: [] };
+  $('dots').innerHTML = S.qs.map(() => '<i class="on"></i>').join('');
+  $('doneSub').textContent = `${S.level.name}：拿到 ${S.stars} 顆星星`;
+  $('done').hidden = false;
+}
+function burst(ch, x, y) {
+  if (TEST) return;
+  const b = document.createElement('div'); b.className = 'burst'; b.textContent = ch; b.style.left = x + 'px'; b.style.top = y + 'px';
+  document.body.appendChild(b); setTimeout(() => b.remove(), 900);
+}
+
+// ───────── 寫寫看：畫描字板、吃筆的位置 ─────────
+const pathD = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+// full＝換題時整張重畫（格線＋每筆底色）；平常只更新進度、目前這筆的起點與孩子的軌跡
+function drawTrace(full) {
+  const t = S.q.trace, svg = $('trace');
+  if (full) {
+    const g = t.lines === 'en'
+      ? [10, 45, 80, 100].map((y, i) => `<line class="guide${i % 2 ? ' dash' : ''}" x1="0" x2="100" y1="${y}" y2="${y}"/>`).join('')
+      : '<line class="guide dash" x1="50" x2="50" y1="0" y2="100"/><line class="guide dash" x1="0" x2="100" y1="50" y2="50"/>';
+    svg.innerHTML = g + t.pts.map((p, i) => `<path class="base" data-i="${i}" d="${pathD(p)}"/>`).join('') + '<g id="trInk"></g><path class="trail" id="trTrail"/><g id="trNow"></g>';
+  }
+  svg.querySelectorAll('.base').forEach(b => b.classList.toggle('now', +b.dataset.i === t.si && !t.done));
+  // 寫完的筆＋目前這筆已走到的部分塗綠
+  $('trInk').innerHTML = t.pts.slice(0, t.si).map(p => `<path class="ink" d="${pathD(p)}"/>`).join('') + (t.done || t.k < 1 ? '' : `<path class="ink" d="${pathD(t.pts[t.si].slice(0, t.k + 1))}"/>`);
+  let d = '', pen = false;   // 孩子的軌跡：null＝提筆，下一點重新起頭
+  for (const p of t.trail) { if (!p) { pen = false; continue; } d += (pen ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); pen = true; }
+  $('trTrail').setAttribute('d', d);
+  if (t.done) { $('trNow').innerHTML = ''; return; }
+  const p = t.pts[t.si], s = p[0];
+  $('trNow').innerHTML = `<path class="path" d="${pathD(p)}"/><circle class="start" cx="${s[0]}" cy="${s[1]}" r="5"/><text class="num" x="${s[0]}" y="${s[1]}">${t.si + 1}</text>`;
+}
+// 筆的位置（螢幕 px）＋這支筆有沒有放下；who＝哪隻手或滑鼠，各自的軌跡分段
+function traceInput(who, px, py, down) {
+  const t = S.q && S.q.trace; if (!t || t.done || S.phase !== 'play') return;
+  if (!down) { if (t.pens[who]) { t.pens[who] = false; t.trail.push(null); } return; }
+  const r = rectOf($('trace')), x = (px - r.left) / r.width * 100, y = (py - r.top) / r.height * 100;
+  if (x < 0 || x > 100 || y < 0 || y > 100) return traceInput(who, 0, 0, false);   // 出了字板＝提筆，不畫到板外
+  t.pens[who] = true; t.trail.push([x, y]); if (t.trail.length > TR.TRAIL) t.trail.splice(0, t.trail.length - TR.TRAIL);
+  S.lastAct = now();
+  // 筆落在這一筆的哪個位置（只在已寫到的地方往前 LOOK 點內找，免得 O 這種頭尾相接的筆被對到終點）
+  const p = t.pts[t.si], lim = Math.min(p.length - 1, t.k + TR.LOOK);
+  let n = 0, nd = Infinity;
+  for (let j = 0; j <= lim; j++) { const d = Math.hypot(p[j][0] - x, p[j][1] - y); if (d < nd) { nd = d; n = j; } }
+  // 進度只在三個條件都成立時往前：筆在線上（R 格內）、要從起點開始（還沒進度時只認前 2 點）、筆是往前走（不比上一次的位置後退超過 1 點）
+  if (nd < TR.R && (t.k > 0 || n <= 2) && n >= t.lastN - 1 && n > t.k) t.k = n;
+  if (nd < TR.R) t.lastN = n;
+  if (t.k === 0 && p.length > TR.LOOK && Math.hypot(p[p.length - 1][0] - x, p[p.length - 1][1] - y) < TR.R && now() - t.warnAt > 4000) { t.warnAt = now(); say('從綠色的點開始寫喔'); }
+  const k = t.k;
+  if (k >= (p.length - 1) * TR.DONE) {   // 這一筆寫完
+    t.si += 1; t.k = 0; t.lastN = 0; t.trail = []; chime([660, 880]);
+    if (t.si >= t.pts.length) { t.done = true; drawTrace(); burst('✨', px, py); complete(); return; }
+    say(PRAISE[t.si % PRAISE.length] + '寫下一筆');
+  }
+  drawTrace();
+}
+$('trace').addEventListener('pointerdown', e => { if (!S.q || !S.q.trace) return; S.mouse.pen = e.pointerId; e.preventDefault(); traceInput('m', e.clientX, e.clientY, true); });
+addEventListener('pointermove', e => { if (S.mouse.pen === e.pointerId) traceInput('m', e.clientX, e.clientY, true); });
+['pointerup', 'pointercancel'].forEach(ev => addEventListener(ev, e => { if (S.mouse.pen === e.pointerId) { S.mouse.pen = null; traceInput('m', 0, 0, false); } }));
+
+// 滑鼠／觸控：只認抓起卡片的那根手指（pid），別根手指動或放開不算；系統取消觸控＝放手
+function mouseGrab(e, c) { if (S.mouse.grabbed) return; if (lift(S.mouse, c, e.clientX, e.clientY)) { S.mouse.pid = e.pointerId; e.preventDefault(); } }
+const mine = e => S.mouse.grabbed && e.pointerId === S.mouse.pid;
+addEventListener('pointermove', e => { if (mine(e)) follow(S.mouse, e.clientX, e.clientY); });
+addEventListener('pointerup', e => { if (mine(e)) drop(S.mouse, e.clientX, e.clientY); });
+addEventListener('pointercancel', e => { if (mine(e)) release(S.mouse); });
+
+// ───────── 手 ─────────
+function dist(a, b) { return Math.hypot((a[0] - b[0]) * S.aspect, a[1] - b[1]); }
+const P = lm => lm.map(p => Array.isArray(p) ? p : [p.x, p.y, p.z || 0]);
+const PTR_IDS = ['pointer'], HAND_COLORS = ['#ff8a3d'];
+// 游標目標＝手掌中心（捏、握拳、張開時都不太會跳），鏡像後放大到整個螢幕
+function aimOf(lm) {
+  const w = writing(), z = zone();
+  const cx = w ? lm[8][0] : PALM.reduce((s, i) => s + lm[i][0], 0) / PALM.length, cy = w ? lm[8][1] : PALM.reduce((s, i) => s + lm[i][1], 0) / PALM.length;
+  return { x: Math.min(1, Math.max(0, (1 - cx - z.x0) / z.w)), y: Math.min(1, Math.max(0, (cy - z.y0) / z.h)) };
+}
+// 寫寫看中：鏡頭用中間正方形、游標範圍＝描字板外加一圈；其他時候＝ZONE 對整個螢幕
+const writing = () => S.phase === 'play' && S.q && S.q.trace && rectOf($('trace')).width > 0;
+const zone = () => writing() ? { x0: 0.5 - TRH.ZH / S.aspect / 2, w: TRH.ZH / S.aspect, y0: TRH.CY - TRH.ZH / 2, h: TRH.ZH } : ZONE;
+function aimArea() {
+  if (!writing()) return { x: 0, y: 0, w: vw(), h: vh() };
+  const r = rectOf($('trace')), p = r.width * TRH.PAD;
+  return { x: r.left - p, y: r.top - p, w: r.width + 2 * p, h: r.height + 2 * p };
+}
+// 一幀：list＝看到的手（各 21 個關鍵點），只用第一隻；回傳配到的游標編號（[0] 或 []）
+function onHands(list) {
+  const t = now(), lms = list.slice(0, 1).map(P), aims = lms.map(aimOf), who = lms.map(() => 0);
+  S.hands.forEach(h => {
+    if (!who.includes(h.i) && h.seen && t - h.lastSeen > LOST_MS) {   // 手不見了：放手，卡片回家
+      h.seen = false; h.grip = false; h.pen = false; $(PTR_IDS[h.i]).hidden = true; release(h); traceInput(h.i, 0, 0, false);
+    }
+  });
+  lms.forEach((lm, k) => handFrame(S.hands[who[k]], lm, aims[k], t));
+  return who;
+}
+// One Euro 濾波一個軸：f 存上次的值／速度／時間；速度越快截止頻率越高（越跟手），靜止時只剩 MIN（越穩）
+function euro(f, x, t) {
+  if (f.t === undefined) { f.x = x; f.dx = 0; f.t = t; return x; }
+  const te = Math.max(1e-3, (t - f.t) / 1000), al = fc => 1 / (1 + 1 / (2 * Math.PI * fc * te));
+  f.dx += ((x - f.x) / te - f.dx) * al(TRH.DC);
+  f.x += (x - f.x) * al(TRH.MIN + TRH.BETA * Math.abs(f.dx)); f.t = t; return f.x;
+}
+// 伸出食指、其他三指至少兩根彎起＝下筆；比的是指尖與第二關節離手腕的遠近（含深度，手指朝鏡頭也算得到），有落差防抖
+function pointing(lm, was) {
+  const d3 = (a, b) => Math.hypot((a[0] - b[0]) * S.aspect, a[1] - b[1], (a[2] - b[2]) * S.aspect);
+  const r = (tip, pip) => d3(lm[tip], lm[0]) / (d3(lm[pip], lm[0]) || 1e-6);
+  const folded = [[12, 10], [16, 14], [20, 18]].filter(([a, b]) => r(a, b) < TRH.FOLD).length;
+  return was ? r(8, 6) > TRH.EXT_OFF && folded >= 2 : r(8, 6) > TRH.EXT && folded >= 2;
+}
+function handFrame(h, lm, aim, t) {
+  if (!h.seen) { h.fx = {}; h.fy = {}; }
+  if (writing()) h.ptr = { x: euro(h.fx, aim.x, t), y: euro(h.fy, aim.y, t) };
+  else if (!h.seen) h.ptr = aim; else h.ptr = { x: h.ptr.x + (aim.x - h.ptr.x) * SMOOTH, y: h.ptr.y + (aim.y - h.ptr.y) * SMOOTH };
+  h.seen = true; h.lastSeen = t;
+  // 握住判定：捏（拇指尖–食指尖）或握拳（四指尖都靠近手腕），用手掌大小當尺，遠近都一樣；只看距離，左右手都適用
+  const palm = dist(lm[0], lm[9]) || 1e-6;
+  const pinch = dist(lm[4], lm[8]) / palm, fist = TIPS.reduce((s, i) => s + dist(lm[i], lm[0]), 0) / TIPS.length / palm;
+  const was = h.grip;
+  if (!was && (pinch < GRIP.pinchOn || fist < GRIP.fistOn)) h.grip = true;
+  else if (was && pinch > GRIP.pinchOff && fist > GRIP.fistOff) h.grip = false;
+  h.pen = pointing(lm, h.pen);
+  const ar = aimArea(), px = ar.x + h.ptr.x * ar.w, py = ar.y + h.ptr.y * ar.h;
+  const el = $(PTR_IDS[h.i]); el.hidden = false; el.style.left = px + 'px'; el.style.top = py + 'px'; el.classList.toggle('grip', writing() ? h.pen : h.grip);
+  el.classList.toggle('carry', !!h.grabbed);
+  if (S.phase !== 'play') return;
+  if (S.q.trace) { traceInput(h.i, px, py, h.pen); return; }   // 寫寫看：伸出食指＝筆放下
+  const overs =S.hands.filter(x => x.seen && !x.grabbed).map(x => cardAt(x.ptr.x * vw(), x.ptr.y * vh()));
+  S.q.cards.forEach(c => c.el.classList.toggle('hover', overs.includes(c)));
+  if (!was && h.grip && !h.grabbed) { const over = cardAt(px, py); if (over) lift(h, over, px, py); }
+  else if (h.grabbed) { if (h.grip) follow(h, px, py); else drop(h, px, py); }
+}
+
+// 測試用：造一隻讓游標落在 (x, y) 的手（反推上面的鏡像與放大）
+function makeHand(x, y, grip = false, palm = 0.12, pose = 'pinch') {
+  const z = zone(), ar = aimArea(), u = (x * vw() - ar.x) / ar.w, w = (y * vh() - ar.y) / ar.h;
+  const cx = 1 - (u * z.w + z.x0), cy = w * z.h + z.y0, k = palm, ax = 1 / S.aspect;
+  const at = (dx, dy) => [cx + dx * k * ax, cy + dy * k, 0];
+  const lm = Array.from({ length: 21 }, () => at(0, 0));
+  // 手掌五點平均＝(cx, cy)
+  lm[0] = at(-0.15, 0.8); lm[5] = at(-0.3, -0.2); lm[9] = at(0, -0.2); lm[13] = at(0.15, -0.2); lm[17] = at(0.3, -0.2);
+  if (grip && pose === 'fist') { lm[4] = at(-0.3, 0); lm[8] = at(-0.2, 0.1); lm[12] = at(0, 0.1); lm[16] = at(0.1, 0.1); lm[20] = at(0.2, 0.1); }
+  else {
+    lm[12] = at(0, -1.4); lm[16] = at(0.2, -1.3); lm[20] = at(0.4, -1.0);
+    if (grip) { lm[4] = at(-0.35, -0.9); lm[8] = at(-0.3, -0.9); } else { lm[4] = at(-0.8, -0.3); lm[8] = at(-0.3, -1.3); }
+    if (grip && pose === 'point') { lm[6] = at(-0.3, -0.6); lm[8] = at(-0.3, -1.4); lm[12] = at(0, 0.3); lm[16] = at(0.15, 0.3); lm[20] = at(0.3, 0.3); lm[4] = at(-0.5, -0.1); }   // 伸食指、其他彎起
+  }
+  // 寫寫看中游標跟食指指尖：整隻手平移，讓指尖落在 (cx, cy)
+  if (writing()) { const dx = cx - lm[8][0], dy = cy - lm[8][1]; lm.forEach(q => { q[0] += dx; q[1] += dy; }); }
+  return lm;
+}
+
+// ───────── 鏡頭＋MediaPipe（只在真的玩時載入） ─────────
+async function startCamera() {
+  const cam = $('cam'); cam.textContent = '📷 開鏡頭中…';
+  const video = $('video');
+  let stream = null, hl;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    video.srcObject = stream; await video.play();
+    S.aspect = (video.videoWidth / video.videoHeight) || 4 / 3;
+    cam.textContent = '✋ 載入手部辨識…';
+    const { FilesetResolver, HandLandmarker } = await import(`${MP_URL}/vision_bundle.mjs`);
+    const files = await FilesetResolver.forVisionTasks(`${MP_URL}/wasm`);
+    const opts = d => ({ baseOptions: { modelAssetPath: MODEL_URL, delegate: d }, runningMode: 'VIDEO', numHands: 1,
+      minHandDetectionConfidence: 0.4, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
+    try { hl = await HandLandmarker.createFromOptions(files, opts('GPU')); } catch { hl = await HandLandmarker.createFromOptions(files, opts('CPU')); }
+  } catch (err) {   // 半路失敗（沒網路載不到辨識模型等）：把鏡頭關掉，燈才會熄
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    video.srcObject = null;
+    throw err;
+  }
+  cam.textContent = '✋ 手部辨識中'; S.handMode = true;
+  const cv = $('preview'), g = cv.getContext('2d'); cv.hidden = false;
+  let last = -1, warned = false;
+  const loop = () => {
+    requestAnimationFrame(loop);   // 先排下一幀：這一幀出錯也不會讓追蹤整個停掉
+    if (video.currentTime === last) return;
+    last = video.currentTime;
+    try {
+      const res = hl.detectForVideo(video, now());
+      const lms = (res.landmarks || []).slice(0, 2);
+      g.save(); g.scale(-1, 1); g.drawImage(video, -cv.width, 0, cv.width, cv.height); g.restore();
+      const who = onHands(lms);   // 小畫面的點用該隻手游標的顏色
+      lms.forEach((lm, k) => { g.fillStyle = HAND_COLORS[who[k]]; lm.forEach(p => { g.beginPath(); g.arc((1 - p.x) * cv.width, p.y * cv.height, 4, 0, 7); g.fill(); }); });
+    } catch (err) { if (!warned) { warned = true; console.warn('手部辨識這一幀出錯，略過', err); } }
+  };
+  loop();
+}
+
+// ───────── 休息提醒（只算正在玩的時間） ─────────
+setInterval(() => {
+  if (S.phase === 'play') {
+    S.playMs += 1000; addToday(1000);
+    if (S.q && !solved() && !anyHeld() && now() - S.lastAct > IDLE_MS) { S.lastAct = now(); say(S.q.say); hintCards('hint'); }
+    if (S.playMs >= S.level.rest_min * 60000) {
+      S.phase = 'rest'; S.restLeft = S.level.rest_sec; S.playMs = 0;
+      holders().forEach(release);
+      $('rest').hidden = false; $('restToday').textContent = `今天已經玩了 ${todayMin()} 分鐘。國健署建議：用眼 30 分鐘休息 10 分鐘；2 歲以上所有螢幕加起來每天不超過 1 小時。`;
+      say('玩了一陣子了，讓眼睛休息一下，看看遠方');
+    }
+  } else if (S.phase === 'rest') {
+    S.restLeft -= 1;
+    if (S.restLeft <= 0) endRest();
+  }
+  const m = Math.max(0, S.restLeft); $('restClock').textContent = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}, 1000);
+// 今天玩了多久（國健署：2 歲以上所有螢幕合計每天不超過 1 小時）；只存在這台電腦，隱私模式存不了就不記
+// 日期用這台電腦的當地日期（台灣半夜 12 點換日，不是世界時間早上 8 點）；換日時把以前的日子清掉，不越存越多
+const dayKey = () => { const d = new Date(); return `hg_today_${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function dropOldDays() { try { Object.keys(localStorage).filter(k => k.startsWith('hg_today_') && k !== dayKey()).forEach(k => localStorage.removeItem(k)); } catch {} }
+function addToday(ms) { try { const k = dayKey(), v = localStorage.getItem(k); if (v === null) dropOldDays(); localStorage.setItem(k, String((+v || 0) + ms)); } catch {} }
+function todayMin() { try { return Math.floor((+localStorage.getItem(dayKey()) || 0) / 60000); } catch { return 0; } }
+dropOldDays();
+let holdT = null;
+function endRest() {
+  clearTimeout(holdT);
+  if (S.phase !== 'rest') return;   // 家長按鈕的計時可能在休息自然結束後才到，那時不能把選單／完成畫面變回遊戲
+  S.phase = 'play'; S.restLeft = 0; $('rest').hidden = true; say('休息好了，繼續玩吧');
+  const f = S.afterRest; S.afterRest = null; if (f) setTimeout(f, NEXT_MS);
+}
+$('holdBtn').addEventListener('pointerdown', () => { holdT = setTimeout(endRest, 3000); });
+['pointerup', 'pointerleave'].forEach(ev => $('holdBtn').addEventListener(ev, () => clearTimeout(holdT)));
+
+// ───────── 選單 ─────────
+let chosen = 'k3';
+if (todayMin() > 0) $('todayNote').textContent = `今天已玩 ${todayMin()} 分鐘。`;
+const lvBtn = l => `<button class="lv${l.id === chosen ? ' sel' : ''}" data-id="${l.id}"><div class="e">${l.emoji}</div><b>${l.name}</b><span>${l.age}<br>${l.blurb}</span></button>`;
+$('levelList').innerHTML = LEVELS.map(lvBtn).join('') + '<div class="lvsep">✍️ 寫寫看：伸出食指就是筆、張開手就停（也可以按住滑鼠），從綠點照筆順描</div>' + WRITE_LEVELS.map(lvBtn).join('');
+$('levelList').addEventListener('click', e => { const b = e.target.closest('.lv'); if (!b) return; chosen = b.dataset.id; document.querySelectorAll('.lv').forEach(x => x.classList.toggle('sel', x === b)); });
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { S.mode = b.dataset.mode; document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('sel', x === b)); }));
+let camBusy = false;   // 鏡頭正在開：回選單再按開始不能再開第二次
+$('goBtn').addEventListener('click', async () => {
+  // 手機只准在點擊當下啟動聲音，之後放卡片的音效才會響
+  if (!TEST) try { actx = actx || new AudioContext(); actx.resume(); } catch {}
+  start(chosen);
+  if (S.mode === 'camera' && !S.handMode && !camBusy) {
+    camBusy = true;
+    try { await startCamera(); } catch (err) { $('cam').textContent = '📷 鏡頭開不了，改用滑鼠或觸控玩'; console.warn(err); }
+    camBusy = false;
+  }
+});
+$('again').addEventListener('click', () => S.q && S.q.say && say(S.q.say));
+$('menuBtn').addEventListener('click', () => { S.phase = 'menu'; $('done').hidden = true; $('menu').hidden = false; });
+$('replayBtn').addEventListener('click', () => start(S.level.id));
+$('backBtn').addEventListener('click', () => { $('done').hidden = true; $('menu').hidden = false; S.phase = 'menu'; });
+
+// ───────── 對外介面（驗收考題用） ─────────
+const rectN = el => { const r = rectOf(el); return { x: r.left / vw(), y: r.top / vh(), w: r.width / vw(), h: r.height / vh() }; };
+Object.assign(HG, {
+  levels: () => LEVELS.map(({ id, name, age, curriculum, rest_min, rest_sec, round_len }) => ({ id, name, age, curriculum, rest_min, rest_sec, round_len })),
+  start: (id, seed) => start(id, seed),
+  state: () => ({
+    phase: S.phase, level: S.level && S.level.id, q_index: S.qi, q_total: S.qs.length, stars: S.stars, prompt: S.phase === 'play' || S.phase === 'rest' ? S.q.prompt : '',
+    cards: S.q ? S.q.cards.map(c => ({ id: c.id, label: cardLabel(c), caption: c.cap, slot: c.slot, ...rectN(c.el) })) : [],
+    slots: S.q ? S.q.slots.map(s => ({ id: s.id, label: s.label, accepts: s.accepts.slice(), cap: s.cap, filled: s.filled.slice(), ...rectN(s.el) })) : [],
+    // pointer／grip＝鏡頭那隻手；grabbed＝手或滑鼠抓著的；hands＝手的狀態（只有一隻，保留陣列形狀給舊測試）
+    pointer: { ...S.hands[0].ptr }, grabbed: (S.hands[0].grabbed || S.mouse.grabbed || { id: null }).id, grip: S.hands[0].grip, rest_left: S.restLeft, play_ms: S.playMs,
+    hands: S.hands.map(h => ({ pointer: { ...h.ptr }, grip: h.grip, seen: h.seen, grabbed: h.grabbed ? h.grabbed.id : null })),
+    // 寫寫看：字、第幾筆（從 0）、共幾筆、這筆進度 0–1、寫完沒；pts＝每筆骨架點換成視窗比例（測試照著走）
+    trace: S.q && S.q.trace ? (t => { const r = rectN($('trace')); return { ch: t.ch, stroke: t.si, strokes: t.pts.length, progress: t.done ? 1 : t.k / (t.pts[t.si].length - 1), done: t.done, ...r,
+      pts: t.pts.map(p => p.map(([x, y]) => [r.x + x / 100 * r.w, r.y + y / 100 * r.h])) }; })(S.q.trace) : null,
+  }),
+  writeLevels: () => WRITE_LEVELS.map(({ id, name, round_len }) => ({ id, name, round_len })),
+  setTrace: (set, ch) => { S.q.trace = mkTrace(ch, set); drawTrace(true); },   // 測試用：把這題換成指定的字
+  glyphs: () => Object.fromEntries(Object.entries(WRITE_SETS).map(([k, v]) => [k, v.glyphs])),
+  feedHand: lm => onHands(lm ? [lm] : []),
+  feedHands: list => onHands(list || []),
+  makeHand, config: { ZONE, GRIP, SMOOTH, LOST_MS, NEXT_MS },
+});
+HG.ready = true;
+</script>
+</body>
+</html>

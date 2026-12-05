@@ -1,0 +1,7 @@
+# 小手動動腦線上版（https://kids-hand-game.skybulejx.workers.dev/）；名稱要跟原本的 Worker 一樣才會覆蓋同一個網址
+name = "kids-hand-game"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false   # 不另開預覽網址，只用正式網址
+rules = [{ type = "Text", globs = ["**/*.html"], fallthrough = false }]
