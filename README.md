@@ -5,6 +5,7 @@
 
 - 2026-12-05 建這個資料夾：原本只有線上版和搶救備份（`/bulk/recovered/kids-hand-game/index_live_20261112.html`），EasonZhan「上網找相關學習的資料，讓小手動動腦知識豐富一點」＋「九九乘法表蠻重要的」。
 - 課綱對照與這次加了什麼：`docs/curriculum_map.md`
+- GitHub：https://github.com/EasonZhan5978/kids-hand-game （私人倉庫，2026-12-05 EasonZhan「放上github倉庫吧」）；每天 23:40 pc_jobs snapshot 自動存本機版本（只提交不推），推上 GitHub 要手動 `git push`
 
 ## 預計目錄樹
 ```
